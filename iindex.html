@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NITRR Civil 1st Sem SPI Tracker</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:14px;background:#f1f5f9;color:#0f172a}h1{font-size:1.25rem;margin:0 0 4px}.sub{color:#475569;font-size:.85rem;margin:0 0 14px}.banner{position:sticky;top:8px;z-index:10;background:#0f172a;color:#fff;padding:14px 16px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.spi{font-size:1.9rem;font-weight:800;color:#38bdf8}.card{background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:10px;border:1px solid #e2e8f0}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.pill{background:#e0f2fe;color:#0369a1;font-weight:700;font-size:.82rem;padding:4px 10px;border-radius:99px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}label{display:block;font-size:.72rem;color:#64748b;margin-bottom:3px}input,select{width:100%;padding:7px 6px;border:1px solid #cbd5e1;border-radius:7px;font-size:.9rem;background:#f8fafc}.foot{margin-top:8px;padding-top:8px;border-top:1px dashed #e2e8f0;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:#475569}.foot select{width:auto;padding:4px 8px}.btns{display:flex;gap:10px;margin:16px 0 30px}button{flex:1;padding:12px;border:none;border-radius:9px;font-weight:700;font-size:.9rem;cursor:pointer}.b1{background:#0284c7;color:#fff}.b2{background:#e2e8f0;color:#334155}
+</style>
+</head>
+<body>
+<h1>NITRR Civil — 1st Sem SPI Tracker</h1>
+<p class="sub">B.Tech 24-Credit Relative Grade Estimator</p>
+<div class="banner"><div><b>Projected SPI</b><div id="meta" style="font-size:.78rem;color:#cbd5e1">Points: 0 / 240 (24 Credits)</div></div><div class="spi" id="spi">0.00</div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:.85rem">Target SPI Goal:</b><input type="number" id="tSpi" step="0.1" min="5" max="10" value="8.0" style="width:85px" oninput="calc()"></div><div id="tMsg" style="font-size:.82rem;margin-top:8px;font-weight:500"></div></div>
+<div id="list"></div>
+<div class="btns"><button class="b1" onclick="copyRes()">Copy Summary</button><button class="b2" onclick="rst()">Reset All</button></div>
+<script>
+const subs=[{id:"math",n:"Mathematics-I",c:4,t:1,h:94},{id:"phys",n:"Physics-II",c:3,t:1,h:81},{id:"cp",n:"Computer Programming",c:3,t:1,h:88},{id:"mech",n:"Engg. Mechanics",c:3,t:1,h:90},{id:"env",n:"Environment & Ecology",c:3,t:1,h:91},{id:"eg",n:"Engg. Graphics",c:3,t:1,h:84},{id:"cpL",n:"CP Lab",c:2,t:0,h:95},{id:"physL",n:"Physics Lab",c:1,t:0,h:95},{id:"mechL",n:"Mechanics Lab",c:1,t:0,h:95},{id:"egL",n:"EG Lab",c:1,t:0,h:92}];
+const gp={O:10,E:9,A:8,B:7,C:6,D:5,F:0};
+function est(tot,hi){if(tot<35)return"F";const r=hi>0?(tot/hi)*100:tot;return r>=91?"O":r>=82?"E":r>=73?"A":r>=64?"B":r>=55?"C":r>=45?"D":"F"}
+function get(s){return JSON.parse(localStorage.getItem("nr_"+s.id))||{m:0,a:0,e:0,l:80,h:s.h,o:"AUTO"}}
+function draw(){const el=document.getElementById("list");el.innerHTML="";subs.forEach((s,i)=>{const d=get(s);const inp=s.t?`<div class="g4"><div><label>Mid(30)</label><input type="number" min="0" max="30" value="${d.m}" oninput="upd(${i},'m',this.value)"></div><div><label>TA(20)</label><input type="number" min="0" max="20" value="${d.a}" oninput="upd(${i},'a',this.value)"></div><div><label>End(50)</label><input type="number" min="0" max="50" value="${d.e}" oninput="upd(${i},'e',this.value)"></div><div><label>High(100)</label><input type="number" min="35" max="100" value="${d.h}" oninput="upd(${i},'h',this.value)"></div></div>`:`<div class="g2"><div><label>Lab Marks(100)</label><input type="number" min="0" max="100" value="${d.l}" oninput="upd(${i},'l',this.value)"></div><div><label>Class High(100)</label><input type="number" min="35" max="100" value="${d.h}" oninput="upd(${i},'h',this.value)"></div></div>`;const opts=Object.keys(gp).map(g=>`<option value="${g}" ${d.o===g?"selected":""}>Force ${g} (${gp[g]})</option>`).join("");el.innerHTML+=`<div class="card"><div class="head"><div><b>${s.n}</b> <span style="font-size:.78rem;color:#64748b">• ${s.c} Cr</span></div><span class="pill" id="b${i}">-</span></div>${inp}<div class="foot"><span id="tot${i}">Total: 0/100</span><select onchange="upd(${i},'o',this.value)"><option value="AUTO" ${d.o==="AUTO"?"selected":""}>Auto Estimate</option>${opts}</select></div></div>`});calc()}
+function upd(i,k,v){const d=get(subs[i]);d[k]=k==="o"?v:Number(v);localStorage.setItem("nr_"+subs[i].id,JSON.stringify(d));calc()}
+function calc(){let tc=0,ep=0;subs.forEach((s,i)=>{const d=get(s),tot=s.t?d.m+d.a+d.e:d.l,g=d.o==="AUTO"?est(tot,d.h):d.o,p=gp[g];document.getElementById("b"+i).innerText=g+" ("+p+")";document.getElementById("tot"+i).innerText="Total: "+tot+"/100";tc+=s.c;ep+=s.c*p});const spi=Math.floor((ep/tc)*100)/100;document.getElementById("spi").innerText=spi.toFixed(2);document.getElementById("meta").innerText="Points: "+ep+" / "+(tc*10)+" ("+tc+" Credits)";const t=Number(document.getElementById("tSpi").value)||0,diff=Math.ceil(t*tc)-ep,tm=document.getElementById("tMsg");tm.style.color=diff<=0?"#15803d":"#b45309";tm.innerText=diff<=0?"Goal reached! "+Math.abs(diff)+" pts above "+t.toFixed(2):"Need +"+diff+" more grade points for "+t.toFixed(2)}
+function copyRes(){let tc=0,ep=0,out=["*NITRR Civil 1st Sem Projected SPI*"];subs.forEach(s=>{const d=get(s),tot=s.t?d.m+d.a+d.e:d.l,g=d.o==="AUTO"?est(tot,d.h):d.o;tc+=s.c;ep+=s.c*gp[g];out.push("• "+s.n+": "+tot+"/100 → *"+g+"*")});out.push("\n*Projected SPI: "+(Math.floor((ep/tc)*100)/100).toFixed(2)+"* ("+ep+"/240 pts)");navigator.clipboard.writeText(out.join("\n")).then(()=>alert("Copied! Paste in WhatsApp."))}
+function rst(){if(confirm("Clear all marks?")){subs.forEach(s=>localStorage.removeItem("nr_"+s.id));draw()}}
+draw();
+</script>
+</body>
+</html>
