@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITRR Civil 1st Sem SPI Tracker</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    h1 { font-size: 1.25rem; margin: 0 0 4px 0; }
+    .sub { color: #475569; font-size: 0.85rem; margin: 0 0 14px 0; }
+    .sticky-banner {
+      position: sticky;
+      top: 8px;
+      z-index: 10;
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+      margin-bottom: 14px;
+    }
+    .spi-num { font-size: 1.9rem; font-weight: 800; color: #38bdf8; line-height: 1; }
+    .banner-meta { font-size: 0.78rem; color: #cbd5e1; margin-top: 4px; }
+    .planner-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border: 1px solid #e2e8f0;
+    }
+    .planner-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .planner-msg { font-size: 0.82rem; margin-top: 8px; color: #0369a1; font-weight: 500; }
+    .sub-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .sub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .sub-title { font-weight: 700; font-size: 0.95rem; }
+    .sub-cred { font-size: 0.78rem; color: #64748b; font-weight: 500; }
+    .grade-pill {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.72rem;
+      color: #64748b;
+      margin-bottom: 3px;
+    }
+    input[type="number"], select {
+      width: 100%;
+      padding: 7px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      background: #f8fafc;
+    }
+    .override-row {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #475569;
+    }
+    .override-row select { width: auto; padding: 4px 8px; font-size: 0.8rem; }
+    .actions { display: flex; gap: 10px; margin: 16px 0 30px 0; }
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+  </style>
+</head>
+<body>
+
+  <h1>NITRR Civil — 1st Sem SPI Tracker</h1>
+  <p class="sub">B.Tech 24-Credit Relative Grade Estimator</p>
+
+  <div class="sticky-banner">
+    <div>
+      <div style="font-weight: 600; font-size: 0.9rem;">Projected SPI</div>
+      <div class="banner-meta" id="creditSummary">Points: 0 / 240 (24 Credits)</div>
+    </div>
+    <div class="spi-num" id="spiDisplay">0.00</div>
+  </div>
+
+  <div class="planner-card">
+    <div class="planner-row">
+      <label for="targetSpi" style="font-size: 0.85rem; font-weight: 600;">Target SPI Goal:</label>
+      <input type="number" id="targetSpi" step="0.1" min="5" max="10" value="8.0" style="width: 85px;" oninput="calculateAll()" />
+    </div>
+    <div class="planner-msg" id="targetMsg">Enter your marks below to check target gap.</div>
+  </div>
+
+  <div id="cardsContainer"></div>
+
+  <div class="actions">
+    <button class="btn-primary" onclick="copySummary()">Copy Summary</button>
+    <button class="btn-secondary" onclick="resetAll()">Reset All</button>
+  </div>
+
+  <script>
+    const subjects = [
+      { id: "math",  name: "Mathematics-I",         credits: 4, type: "theory", defHigh: 94 },
+      { id: "phys",  name: "Physics-II",            credits: 3, type: "theory", defHigh: 81 },
+      { id: "cp",    name: "Computer Programming",  credits: 3, type: "theory", defHigh: 88 },
+      { id: "mech",  name: "Engg. Mechanics",       credits: 3, type: "theory", defHigh: 90 },
+      { id: "env",   name: "Environment & Ecology", credits: 3, type: "theory", defHigh: 91 },
+      { id: "eg",    name: "Engg. Graphics",        credits: 3, type: "theory", defHigh: 84 },
+      { id: "cpL",   name: "CP Lab",                credits: 2, type: "lab",    defHigh: 95 },
+      { id: "physL", name: "Physics Lab",           credits: 1, type: "lab",    defHigh: 95 },
+      { id: "mechL", name: "Mechanics Lab",         credits: 1, type: "lab",    defHigh: 95 },
+      { id: "egL",   name: "EG Lab",                credits: 1, type: "lab",    defHigh: 92 }
+    ];
+
+    const gradeMap = { O: 10, E: 9, A: 8, B: 7, C: 6, D: 5, F: 0 };
+
+    function estimateGrade(total, highest) {
+      if (total < 35) return "F";
+      const ratio = highest > 0 ? (total / highest) * 100 : total;
+      if (ratio >= 91) return "O";
+      if (ratio >= 82) return "E";
+      if (ratio >= 73) return "A";
+      if (ratio >= 64) return "B";
+      if (ratio >= 55) return "C";
+      if (ratio >= 45) return "D";
+      return "F";
+    }
+
+    function getSaved(sub) {
+      return JSON.parse(localStorage.getItem("nitrr_" + sub.id)) || {
+        mid: 0, ta: 0, end: 0, labTotal: 80, high: sub.defHigh, manual: "AUTO"
+      };
+    }
+
+    function renderCards() {
+      const container = document.getElementById("cardsContainer");
+      container.innerHTML = "";
+
+      subjects.forEach(function(sub, idx) {
+        const s = getSaved(sub);
+        const card = document.createElement("div");
+        card.className = "sub-card";
+
+        let inputHTML = "";
+        if (sub.type === "theory") {
+          inputHTML =
+            '<div class="inputs-grid">' +
+              '<div class="field"><label>Mid (30)</label><input type="number" min="0" max="30" value="' + s.mid + '" oninput="update(' + idx + ', \'mid\', this.value)"></div>' +
+              '<div class="field"><label>TA (20)</label><input type="number" min="0" max="20" value="' + s.ta + '" oninput="update(' + idx + ', \'ta\', this.value)"></div>' +
+              '<div class="field"><label>End (50)</label><input type="number" min="0" max="50" value="' + s.end + '" oninput="update(' + idx + ', \'end\', this.value)"></div>' +
+              '<div class="field"><label>High (100)</label><input type="number" min="35" max="100" value="' + s.high + '" oninput="update(' + idx + ', \'high\', this.value)"></div>' +
+            '</div>';
+        } else {
+          inputHTML =
+            '<div class="lab-grid">' +
+              '<div class="field"><label>Lab Marks (out of 100)</label><input type="number" min="0" max="100" value="' + s.labTotal + '" oninput="update(' + idx + ', \'labTotal\', this.value)"></div>' +
+              '<div class="field"><label>Class High (100)</label><input type="number" min="35" max="100" value="' + s.high + '" oninput="update(' + idx + ', \'high\', this.value)"></div>' +
+            '</div>';
+        }
+
+        let optionsHTML = '<option value="AUTO"' + (s.manual === "AUTO" ? " selected" : "") + '>Auto Estimate</option>';
+        Object.keys(gradeMap).forEach(function(g) {
+          optionsHTML += '<option value="' + g + '"' + (s.manual === g ? " selected" : "") + '>Force ' + g + ' (' + gradeMap[g] + ')</option>';
+        });
+
+        card.innerHTML =
+          '<div class="sub-header">' +
+            '<div><span class="sub-title">' + sub.name + '</span> <span class="sub-cred">• ' + sub.credits + ' Cr</span></div>' +
+            '<span class="grade-pill" id="badge-' + idx + '">-</span>' +
+          '</div>' +
+          inputHTML +
+          '<div class="override-row">' +
+            '<span id="totalText-' + idx + '">Total: 0 / 100</span>' +
+            '<select onchange="update(' + idx + ', \'manual\', this.value)">' + optionsHTML + '</select>' +
+          '</div>';
+
+        container.appendChild(card);
+      });
+
+      calculateAll();
+    }
+
+    function update(idx, field, val) {
+      const sub = subjects[idx];
+      const s = getSaved(sub);
+      s[field] = field === "manual" ? val : Number(val);
+      localStorage.setItem("nitrr_" + sub.id, JSON.stringify(s));
+      calculateAll();
+    }
+
+    function calculateAll() {
+      let totalCredits = 0;
+      let earnedPoints = 0;
+
+      subjects.forEach(function(sub, idx) {
+        const s = getSaved(sub);
+        const total = sub.type === "theory" ? (s.mid + s.ta + s.end) : s.labTotal;
+        const grade = s.manual === "AUTO" ? estimateGrade(total, s.high) : s.manual;
+        const gp = gradeMap[grade];
+
+        document.getElementById("badge-" + idx).innerText = grade + " (" + gp + ")";
+        document.getElementById("totalText-" + idx).innerText = "Total: " + total + " / 100";
+
+        totalCredits += sub.credits;
+        earnedPoints += sub.credits * gp;
+      });
+
+      const spi = Math.floor((earnedPoints / totalCredits) * 100) / 100;
+      document.getElementById("spiDisplay").innerText = spi.toFixed(2);
+      document.getElementById("creditSummary").innerText = "Points: " + earnedPoints + " / " + (totalCredits * 10) + " (" + totalCredits + " Credits)";
+
+      const target = Number(document.getElementById("targetSpi").value) || 0;
+      const neededPoints = Math.ceil(target * totalCredits);
+      const diff = neededPoints - earnedPoints;
+      const targetMsg = document.getElementById("targetMsg");
+
+      if (diff <= 0) {
+    targetMsg.style.color = "#15803d";
+targetMsg.innerText = "Goal reached! You are " + Math.abs(diff) + " grade points above a " + target.toFixed(2) + " SPI.";
+} else {
+targetMsg.style.color = "#b45309";
+targetMsg.innerText = "You need +" + diff + " more grade points (e.g., upgrading a 3-credit subject by 1 grade gives +3 pts).";
+}
+}
+function copySummary() {
+let lines = ["NITRR Civil 1st Sem Projected SPI"];
+let totalCredits = 0;
+let earnedPoints = 0;
+subjects.forEach(function(sub) {
+const s = getSaved(sub);
+const total = sub.type === "theory" ? (s.mid + s.ta + s.end) : s.labTotal;
+const grade = s.manual === "AUTO" ? estimateGrade(total, s.high) : s.manual;
+totalCredits += sub.credits;
+earnedPoints += sub.credits * gradeMap[grade];
+lines.push("• " + sub.name + ": " + total + "/100 → " + grade + "");
+});
+const spi = Math.floor((earnedPoints / totalCredits) * 100) / 100;
+lines.push("\nProjected SPI: " + spi.toFixed(2) + " (" + earnedPoints + "/240 pts)");
+navigator.clipboard.writeText(lines.join("\n")).then(function() {
+alert("Summary copied! Paste it in WhatsApp or Notes.");
+});
+}
+function resetAll() {
+if (confirm("Clear all entered marks?")) {
+subjects.forEach(function(sub) {
+localStorage.removeItem("nitrr_" + sub.id);
+});
+renderCards();
+}
+}
+renderCards();
